@@ -1,0 +1,40 @@
+version: "1.0"
+
+project:
+  name: "My Project"
+  framework: "jest"
+
+ai:
+  provider: "anthropic"
+  model: "claude-3-5-sonnet-20241022"
+  apiKey: "${ANTHROPIC_API_KEY}"
+  fallbackModel: "claude-3-5-haiku-20241022"
+  maxTokens: 4096
+  temperature: 0.7
+
+collector:
+  ciProvider: "local"
+  logPath: "./test-results"
+  gitAnalysis: true
+  ciHistoryLimit: 10
+
+patterns:
+  timing:
+    enabled: true
+    minConfidence: 0.6
+  race:
+    enabled: true
+    minConfidence: 0.5
+  network:
+    enabled: true
+    minConfidence: 0.7
+  random:
+    enabled: true
+    minConfidence: 0.6
+
+output:
+  format: "terminal"
+  verbose: true
+  saveReport: true
+  reportDir: "./whyflaky-reports"
+  colors: true

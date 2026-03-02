@@ -1,0 +1,73 @@
+name: 'WhyFlaky Flaky Test Detection'
+description: 'Automatically detect and diagnose flaky tests in your CI pipeline using AI'
+author: 'WhyFlaky Team'
+
+branding:
+  icon: 'alert-circle'
+  color: 'red'
+
+inputs:
+  framework:
+    description: 'Test framework (jest, pytest, go, playwright)'
+    required: true
+
+  provider:
+    description: 'AI provider (anthropic, openai, ollama, openrouter)'
+    required: false
+    default: 'anthropic'
+
+  api-key:
+    description: 'AI provider API key (or set via env var: ANTHROPIC_API_KEY, OPENAI_API_KEY, etc.)'
+    required: false
+    default: ''
+
+  model:
+    description: 'AI model to use (e.g., claude-3-5-sonnet-20241022, gpt-4o-mini, llama3.2)'
+    required: false
+    default: ''
+
+  test-pattern:
+    description: 'Glob pattern for test files (e.g., "**/*.test.js" for Jest, "**/test_*.py" for Pytest)'
+    required: false
+    default: ''
+
+  threshold:
+    description: 'Minimum flaky score to report (0.0-1.0, default: 0.05)'
+    required: false
+    default: '0.05'
+
+  create-pr-comment:
+    description: 'Create a comment on the PR with results (default: true)'
+    required: false
+    default: 'true'
+
+  fail-on-flaky:
+    description: 'Fail the workflow if flaky tests are detected (default: false)'
+    required: false
+    default: 'false'
+
+  working-directory:
+    description: 'Working directory for the action (default: .)'
+    required: false
+    default: '.'
+
+outputs:
+  flaky-count:
+    description: 'Number of flaky tests found'
+
+  has-flaky-tests:
+    description: 'Boolean indicating if flaky tests were found'
+
+runs:
+  using: 'docker'
+  image: 'Dockerfile'
+  args:
+    - ${{ inputs.framework }}
+    - ${{ inputs.provider }}
+    - ${{ inputs.api-key }}
+    - ${{ inputs.model }}
+    - ${{ inputs.test-pattern }}
+    - ${{ inputs.threshold }}
+    - ${{ inputs.create-pr-comment }}
+    - ${{ inputs.fail-on-flaky }}
+    - ${{ inputs.working-directory }}

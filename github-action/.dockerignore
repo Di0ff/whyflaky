@@ -1,0 +1,10 @@
+.git
+.gitignore
+.github
+.idea
+*.md
+whyflaky-reports
+examples
+test
+internal/parser/go_parser/testdata
+internal/parser/playwright_parser/testdata

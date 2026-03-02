@@ -1,0 +1,113 @@
+name: Test with WhyFlaky
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  test-with-anthropic:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run tests
+        run: npm test
+
+      - name: Analyze flaky tests with Anthropic Claude
+        uses: whyflaky/action@v1
+        with:
+          framework: jest
+          provider: anthropic
+          api-key: ${{ secrets.ANTHROPIC_API_KEY }}
+          fail-on-flaky: false
+
+  test-with-openai:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run tests
+        run: npm test
+
+      - name: Analyze flaky tests with OpenAI
+        uses: whyflaky/action@v1
+        with:
+          framework: jest
+          provider: openai
+          api-key: ${{ secrets.OPENAI_API_KEY }}
+          model: gpt-4o-mini
+          fail-on-flaky: false
+
+  test-with-ollama:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Ollama
+        run: |
+          curl -fsSL https://ollama.com/install.sh | sh
+          ollama pull llama3.2
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run tests
+        run: npm test
+
+      - name: Analyze flaky tests with Ollama (Free!)
+        uses: whyflaky/action@v1
+        with:
+          framework: jest
+          provider: ollama
+          model: llama3.2
+          fail-on-flaky: false
+
+  pytest-example:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          pip install pytest
+          pip install -r requirements.txt
+
+      - name: Run tests
+        run: pytest
+
+      - name: Analyze flaky tests
+        uses: whyflaky/action@v1
+        with:
+          framework: pytest
+          provider: anthropic
+          api-key: ${{ secrets.ANTHROPIC_API_KEY }}
+          test-pattern: '**/test_*.py'
+          threshold: 0.1
+          fail-on-flaky: true
